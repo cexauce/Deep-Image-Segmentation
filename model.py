@@ -9,7 +9,7 @@ import lightning.pytorch as pl
 
 
 
-
+LR = 3e-3
 
 ENCODER = 'timm-efficientnet-b0'  # Backbone Architecture  5.3 M parameters
 WEIGHTS = "imagenet"  # pretrained weights
@@ -22,7 +22,7 @@ class SegmentationModel(pl.LightningModule):
         # specify backbone
         self.dnn = smp.Unet(
         encoder_name=ENCODER,
-        encoder_weights=WEIGHTS,
+        encoder_weights=None, # random initialization
         in_channels=3,
         classes=1,  # binary mask
         activation=None,
@@ -35,9 +35,9 @@ class SegmentationModel(pl.LightningModule):
         return logits
 
     def training_step(self, batch, batch_idx):
-        # training_step defines the train loop. It is independent of forward
+        
         images, masks = batch
-        masks = masks.float()
+        masks = (masks == 1).float()  # convert to binary mask
         logits = self(images)
         #print("logits :", logits.dtype) # torch.Size([1, 1, 150, 200])
         #print("masks :", masks.dtype) # torch.Size([1])
@@ -49,15 +49,15 @@ class SegmentationModel(pl.LightningModule):
         self.log("train_loss", loss)
         return loss
     
-    def evaluation_step(self, batch, batch_idx):
+    def validation_step(self, batch, batch_idx):
         images, masks = batch
+        masks = (masks == 1).float()  # convert to binary mask
         logits = self(images)
-        print("logits :", logits.shape)
-        print("masks :", masks.shape)
+        #print("logits :", logits.dtype) # torch.Size([1, 1, 150, 200])
+        #print("masks :", masks.dtype) # torch.Size([1])
+        
         dice = DiceLoss(mode='binary')(logits, masks)
         bce = nn.BCEWithLogitsLoss()(logits, masks)
-        print("bce", bce.dtype)
-        print("dice", dice.dtype)
         loss = dice + bce
 
         self.log("val_loss", loss)
