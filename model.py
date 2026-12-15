@@ -37,7 +37,7 @@ class SegmentationModel(pl.LightningModule):
     def training_step(self, batch, batch_idx):
         
         images, masks = batch
-        masks = (masks == 1).float()  # convert to binary mask
+        
         logits = self(images)
         #print("logits :", logits.dtype) # torch.Size([1, 1, 150, 200])
         #print("masks :", masks.dtype) # torch.Size([1])
@@ -51,7 +51,7 @@ class SegmentationModel(pl.LightningModule):
     
     def validation_step(self, batch, batch_idx):
         images, masks = batch
-        masks = (masks == 1).float()  # convert to binary mask
+        
         logits = self(images)
         #print("logits :", logits.dtype) # torch.Size([1, 1, 150, 200])
         #print("masks :", masks.dtype) # torch.Size([1])
