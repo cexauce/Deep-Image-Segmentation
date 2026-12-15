@@ -1,0 +1,10 @@
+*.png
+*.jpg
+*.csv
+*.tgz
+
+logs/
+*.log
+lightning_logs/
+__pycache__/
+oxford-iiit-pet/

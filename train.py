@@ -1,0 +1,54 @@
+import torch
+import cv2
+import argparse as args
+import numpy as np
+import pandas as pd
+
+import torch, torch.nn as nn, torch.utils.data as data, torchvision as tv, torch.nn.functional as F
+import lightning.pytorch as pl
+
+
+
+from tqdm import tqdm
+
+
+from model import SegmentationModel
+
+
+DEVICE = "cpu"
+
+EPOCHS = 1
+LR = 3e-3
+BATCH_SIZE = 16
+IMAGE_SIZE = 320
+
+
+
+if __name__ == "__main__":
+    print("==============\nLet's start\n==============\n")
+
+
+    #  Step 1 : Initialize model
+    model = SegmentationModel()
+    
+    if DEVICE=="cuda":
+      model.to(DEVICE)
+
+    # Step 2: Define data
+    # -------------------
+    dataset = tv.datasets.OxfordIIITPet(".", download=True, target_types ="segmentation" ,transform=tv.transforms.ToTensor(), 
+                                        target_transform=tv.transforms.PILToTensor())
+    print ("train+val : ", len(dataset), "samples")
+    print("img :" , dataset[0][0].shape)
+    print("mask :" , dataset[0][1].shape)
+    train, val = data.random_split(dataset, [2944, 736])
+
+    # -------------------
+    # Step 3: Train
+    # -------------------
+
+    trainer = pl.Trainer(max_epochs=EPOCHS)
+    trainer.fit(model, data.DataLoader(train), data.DataLoader(val))
+
+
+

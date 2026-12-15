@@ -1,0 +1,30 @@
+Image Segmentation 
+using Pytorch lightning
+U-Net architecture  
+
+
+
+steps : 
+    A) either 
+    
+    adapt notebook to coco dataset
+    switch to lightning framework
+
+    or 
+    start from an image Segmentation with lightning framework
+    adapt to CoCo dataset (>200K samples) and U-Net
+
+    B) add the evaluation pipeline and a metrics table (IoU)
+
+    C) train and evaluate
+
+    D) train with different architectures and hyper-parameters (Lr , Loss)
+
+
+
+    E) clean, add README, requirements.txt, animations, push to github 
+    E) Finish medium article on Img Seg
+
+
+
+
