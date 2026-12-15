@@ -4,11 +4,10 @@ conda activate imgseg
 
 
 python train.py \
-    --data_dir "/content" \
-    --csv_file "/content/Human-Segmentation-Dataset-master/train.csv" \
-    --device "cuda" \
+    --epochs 1 \
     --lr 3e-3 \
     --batch_size 16 \
-    --image_size 320 \
+    --image_height 150 \
+    --image_width 200 \
+    --device "cuda" \
     --encoder 'timm-efficientnet-b0' \
-    --weights "imagenet"  # pretrained weights

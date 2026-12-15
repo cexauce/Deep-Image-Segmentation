@@ -9,19 +9,16 @@ import lightning.pytorch as pl
 
 
 
-LR = 3e-3
-
-ENCODER = 'timm-efficientnet-b0'  # Backbone Architecture  5.3 M parameters
-WEIGHTS = "imagenet"  # pretrained weights
 
 
 # ligthning version
 class SegmentationModel(pl.LightningModule):
-    def __init__(self):
+    def __init__(self, encoder, lr=3e-3):
         super().__init__()
+        self.lr = lr
         # specify backbone
         self.dnn = smp.Unet(
-        encoder_name=ENCODER,
+        encoder_name=encoder,
         encoder_weights=None, # random initialization
         in_channels=3,
         classes=1,  # binary mask
@@ -64,5 +61,5 @@ class SegmentationModel(pl.LightningModule):
         return loss
 
     def configure_optimizers(self):
-        optimizer = torch.optim.Adam(self.parameters(), lr=LR)
+        optimizer = torch.optim.Adam(self.parameters(), lr=self.lr)
         return optimizer
