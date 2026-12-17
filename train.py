@@ -2,8 +2,8 @@ import torch
 import cv2
 import argparse as args
 import numpy as np
-import pandas as pd
-
+#import pandas as pd
+import os
 import torch, torch.nn as nn, torch.utils.data as data, torchvision as tv, torch.nn.functional as F
 import lightning.pytorch as pl
 import argparse
@@ -15,7 +15,7 @@ from tqdm import tqdm
 from model import SegmentationModel
 
 
-DEVICE = "cpu"
+DEVICE = "cuda"
 
 EPOCHS = 1
 LR = 3e-3
@@ -42,6 +42,7 @@ if __name__ == "__main__":
     parser.add_argument("--image_width", help="Image width", type=int, default=200)
     parser.add_argument("--device", help="Device to use (cpu or cuda)", type=str, default="cpu")
     parser.add_argument("--encoder", help="Encoder to use", type=str, default="timm-efficientnet-b0")
+    parser.add_argument("--run_id", help="Run ID", type=str, default="default")
     args = parser.parse_args()
 
 
@@ -76,7 +77,31 @@ if __name__ == "__main__":
     # -------------------
     # Step 3: Train
     # -------------------
+    # Only two files are written to ./logs/<run_id>/: last.ckpt and best.ckpt (lowest val_loss)
+    log_dir = f"./logs/{args.run_id}"
 
-    trainer = pl.Trainer(max_epochs=args.epochs)
-    trainer.fit(model, data.DataLoader(train, batch_size=args.batch_size, num_workers=16), 
-                data.DataLoader(val, batch_size=args.batch_size, num_workers=16))
+    # enable_version_counter=False: overwrite the file instead of creating best-v1.ckpt, last-v1.ckpt...
+    best_checkpoint = pl.callbacks.ModelCheckpoint(
+        dirpath=log_dir, filename="best", monitor="val_loss", mode="min", save_top_k=1,
+        enable_version_counter=False,
+    )
+    # Separate callback because save_last=True only updates last.ckpt when a new best is saved
+    last_checkpoint = pl.callbacks.ModelCheckpoint(
+        dirpath=log_dir, filename="last", save_top_k=1, every_n_epochs=1,
+        enable_version_counter=False,
+    )
+
+    # Resume from the last checkpoint of this run if there is one
+    last_checkpoint_path = f"{log_dir}/last.ckpt"
+    if os.path.exists(last_checkpoint_path):
+        print(f"Resuming from checkpoint: {last_checkpoint_path}")
+    else:
+        print("No existing checkpoint found, starting from scratch.")
+        last_checkpoint_path = None
+
+    # logger=False: no metrics.csv / hparams.yaml, only checkpoints
+    trainer = pl.Trainer(max_epochs=args.epochs, logger=False, callbacks=[best_checkpoint, last_checkpoint])
+    trainer.fit(model, 
+                data.DataLoader(train, batch_size=args.batch_size, num_workers=16),
+                data.DataLoader(val, batch_size=args.batch_size, num_workers=16), 
+                ckpt_path=last_checkpoint_path)

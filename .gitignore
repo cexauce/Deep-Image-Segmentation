@@ -4,6 +4,7 @@
 *.tgz
 
 logs/
+reserve_grid5k.sh
 *.log
 lightning_logs/
 __pycache__/

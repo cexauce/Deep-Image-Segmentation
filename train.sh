@@ -11,3 +11,4 @@ python train.py \
     --image_width 200 \
     --device "cuda" \
     --encoder 'timm-efficientnet-b0' \
+    --run_id oxford_pets \

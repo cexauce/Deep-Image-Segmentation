@@ -24,6 +24,12 @@ class SegmentationModel(pl.LightningModule):
         classes=1,  # binary mask
         activation=None,
     )
+        # The U-Net only uses the encoder's feature stages. timm-efficientnet encoders keep
+        # their classification head (conv_head, bn2), whose weights never get a gradient,
+        # which makes DDP fail with "parameters that were not used in producing the loss".
+        for name in ("conv_head", "bn2"):
+            if hasattr(self.dnn.encoder, name):
+                delattr(self.dnn.encoder, name)
 
     def forward(self, images, masks=None):
         # predict the mask
@@ -39,7 +45,7 @@ class SegmentationModel(pl.LightningModule):
         #print("logits :", logits.dtype) # torch.Size([1, 1, 150, 200])
         #print("masks :", masks.dtype) # torch.Size([1])
         
-        dice = DiceLoss(mode='binary')(logits, masks)
+        dice = DiceLoss(mode='binary')(logits, masks)  # check it's in [0, 1]
         bce = nn.BCEWithLogitsLoss()(logits, masks)
         loss = dice + bce
 
@@ -57,7 +63,7 @@ class SegmentationModel(pl.LightningModule):
         bce = nn.BCEWithLogitsLoss()(logits, masks)
         loss = dice + bce
 
-        self.log("val_loss", loss)
+        self.log("val_loss", loss, sync_dist=True)  # average over GPUs, used to pick the best checkpoint
         return loss
 
     def configure_optimizers(self):
