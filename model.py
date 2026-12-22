@@ -11,11 +11,12 @@ import lightning.pytorch as pl
 
 
 
-# ligthning version
+
 class SegmentationModel(pl.LightningModule):
-    def __init__(self, encoder, lr=3e-3):
+    def __init__(self, encoder="timm-efficientnet-b0", lr=1e-3):
         super().__init__()
         self.lr = lr
+        self.encoder = encoder
         # specify backbone
         self.dnn = smp.Unet(
         encoder_name=encoder,
@@ -49,7 +50,7 @@ class SegmentationModel(pl.LightningModule):
         bce = nn.BCEWithLogitsLoss()(logits, masks)
         loss = dice + bce
 
-        self.log("train_loss", loss)
+        self.log("train_loss", loss, on_step=False, on_epoch=True, sync_dist=True)  # average over GPUs and per epoch
         return loss
     
     def validation_step(self, batch, batch_idx):

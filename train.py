@@ -8,25 +8,15 @@ import torch, torch.nn as nn, torch.utils.data as data, torchvision as tv, torch
 import lightning.pytorch as pl
 import argparse
 
-
+from lightning.pytorch.loggers import WandbLogger
 from tqdm import tqdm
 
 
-from model import SegmentationModel
+from model import SegmentationModel # fix the import statement to import SegmentationModel from model.py
 
 
-DEVICE = "cuda"
+from data_module import to_binary_mask, image_height, image_width
 
-EPOCHS = 1
-LR = 3e-3
-BATCH_SIZE = 16
-IMAGE_HEIGHT = 150
-IMAGE_WIDTH = 200
-
-# Convert mask to binary mask
-def to_binary_mask(mask):
-    # Oxford pet trimap: 1 = pet, 2 = background, 3 = border
-    return (mask == 1).float()
 
 if __name__ == "__main__":
     print("==============\nLet's start\n==============\n")
@@ -38,11 +28,12 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", help="Number of epochs to train", type=int, default=1)
     parser.add_argument("--lr", help="Learning rate", type=float, default=3e-3)
     parser.add_argument("--batch_size", help="Batch size", type=int, default=16)
-    parser.add_argument("--image_height", help="Image height", type=int, default=150)
-    parser.add_argument("--image_width", help="Image width", type=int, default=200)
+    parser.add_argument("--image_height", help="Image height", type=int, default=image_height)
+    parser.add_argument("--image_width", help="Image width", type=int, default=image_width)
     parser.add_argument("--device", help="Device to use (cpu or cuda)", type=str, default="cpu")
     parser.add_argument("--encoder", help="Encoder to use", type=str, default="timm-efficientnet-b0")
     parser.add_argument("--run_id", help="Run ID", type=str, default="default")
+    parser.add_argument("--wandb", help="Log the run to wandb", action="store_true")
     args = parser.parse_args()
 
 
@@ -100,7 +91,16 @@ if __name__ == "__main__":
         last_checkpoint_path = None
 
     # logger=False: no metrics.csv / hparams.yaml, only checkpoints
-    trainer = pl.Trainer(max_epochs=args.epochs, logger=False, callbacks=[best_checkpoint, last_checkpoint])
+    logger = False
+    if args.wandb:
+        logger = WandbLogger(
+            project="unet-oxford-pets",
+            name=args.run_id,
+            id=args.run_id,       # a resumed job continues the same curve
+            save_dir="./logs",    # local files go to ./logs/wandb/, already ignored by git
+            config=vars(args),    # saves lr, batch size, etc. with the run
+        )
+    trainer = pl.Trainer(max_epochs=args.epochs, logger=logger, callbacks=[best_checkpoint, last_checkpoint])
     trainer.fit(model, 
                 data.DataLoader(train, batch_size=args.batch_size, num_workers=16),
                 data.DataLoader(val, batch_size=args.batch_size, num_workers=16), 
