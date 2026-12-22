@@ -1,0 +1,13 @@
+# Tested with Python 3.13.
+# PyTorch wheels built for CUDA 12.6 (the build used on Grid'5000). For another
+# CUDA version or CPU only, change the URL: see https://pytorch.org/get-started/locally/
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+torch==2.14.1
+torchvision==0.29.1
+lightning==2.6.6
+segmentation-models-pytorch==0.6.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+tqdm==4.70.2
+wandb==0.31.3
