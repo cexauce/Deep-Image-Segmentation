@@ -5,27 +5,16 @@ U-Net architecture
 
 
 steps : 
-    A) either 
-    
-    adapt notebook to coco dataset
-    switch to lightning framework
-
-    or 
-    start from an image Segmentation with lightning framework
-    adapt to CoCo dataset (>200K samples) and U-Net
-    save checkpoints
-    add wandb logging
-    B) add the evaluation pipeline and a metrics table (IoU)
-
-    C) train and evaluate
-
-    D) train with different architectures and hyper-parameters (Lr , Loss)
+    A) add wandb logging, 
+    B) seed in the split
 
 
 
-    E) clean, add README, requirements.txt, animations, push to github 
-    E) Finish medium article on Img Seg
+    C) add more augmentations (flip, rotation, color jitter)
+
+    D) train with different architectures and hyper-parameters (Lr , batch size, optimizer, loss function)
 
 
 
-
+    E) clean, animations 
+    F) Finish medium article on Img Segmentation

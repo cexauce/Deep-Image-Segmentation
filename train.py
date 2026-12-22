@@ -34,6 +34,7 @@ if __name__ == "__main__":
     parser.add_argument("--encoder", help="Encoder to use", type=str, default="timm-efficientnet-b0")
     parser.add_argument("--run_id", help="Run ID", type=str, default="default")
     parser.add_argument("--wandb", help="Log the run to wandb", action="store_true")
+    parser.add_argument("--seed", help="Seed of the train/validation split", type=int, default=42)
     args = parser.parse_args()
 
 
@@ -63,7 +64,8 @@ if __name__ == "__main__":
     print("img :" , dataset[0][0].shape)
     print("mask :" , dataset[0][1].shape)
     train_size = int(0.8 * nsamples)
-    train, val = data.random_split(dataset, [train_size, nsamples - train_size])
+    train, val = data.random_split(dataset, [train_size, nsamples - train_size],
+                                   generator=torch.Generator().manual_seed(args.seed))
 
     # -------------------
     # Step 3: Train
