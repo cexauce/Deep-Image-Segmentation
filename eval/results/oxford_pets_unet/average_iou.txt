@@ -1,1 +1,0 @@
-Average IoU: 0.5514

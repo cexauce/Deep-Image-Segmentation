@@ -13,14 +13,14 @@ import lightning.pytorch as pl
 
 
 class SegmentationModel(pl.LightningModule):
-    def __init__(self, encoder="timm-efficientnet-b0", lr=1e-3):
+    def __init__(self, encoder="timm-efficientnet-b0", lr=1e-3, encoder_weights="imagenet"):
         super().__init__()
         self.lr = lr
         self.encoder = encoder
         # specify backbone
         self.dnn = smp.Unet(
         encoder_name=encoder,
-        encoder_weights=None, # random initialization
+        encoder_weights=encoder_weights,
         in_channels=3,
         classes=1,  # binary mask
         activation=None,

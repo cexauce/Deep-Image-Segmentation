@@ -13,7 +13,7 @@ from tqdm import tqdm
 
 
 from model import SegmentationModel # fix the import statement to import SegmentationModel from model.py
-
+from torchvision.transforms import v2
 
 from data_module import to_binary_mask, image_height, image_width
 
@@ -35,18 +35,20 @@ if __name__ == "__main__":
     parser.add_argument("--run_id", help="Run ID", type=str, default="default")
     parser.add_argument("--wandb", help="Log the run to wandb", action="store_true")
     parser.add_argument("--seed", help="Seed of the train/validation split", type=int, default=42)
+    parser.add_argument("--encoder_weights", help="Pretrained weights for the encoder", type=str, default='imagenet')
+
     args = parser.parse_args()
 
 
     #  Step 1 : Initialize model
-    model = SegmentationModel(encoder =args.encoder, lr=args.lr)
+    model = SegmentationModel(encoder =args.encoder, lr=args.lr, encoder_weights=args.encoder_weights)
 
 
     # prepare the data transforms
     img_transform = tv.transforms.Compose([
         tv.transforms.Resize((args.image_height, args.image_width)),
         tv.transforms.ToTensor(),
-        
+        v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
     ])
 
     mask_transform = tv.transforms.Compose([

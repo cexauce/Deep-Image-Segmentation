@@ -7,6 +7,7 @@ import torch
 import torch.utils.data as data
 import torchvision as tv
 from tqdm import tqdm
+from torchvision.transforms import v2
 
 sys.path.append(".")  # run from the project root: python eval/eval.py
 from model import SegmentationModel
@@ -37,6 +38,7 @@ if __name__ == "__main__":
     img_transform = tv.transforms.Compose([
         tv.transforms.Resize((image_height, image_width)),
         tv.transforms.ToTensor(),
+        v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]), # for imagenet pretraining
     ])
 
     mask_transform = tv.transforms.Compose([

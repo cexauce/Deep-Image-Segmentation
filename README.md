@@ -10,7 +10,8 @@ Mean per-image IoU on the 3,669 test images:
 
 | Run | Training | Test IoU |
 |---|---|---|
-| `unet_oxford_pets` | 50 epochs, best validation loss at epoch 21 | **0.737** |
+| `unet_pretrained` | 50 epochs, best validation loss | **0.8532** |
+| `unet_oxford_pets` | 50 epochs, best validation loss | **0.737** |
 
 ## Method
 
@@ -50,6 +51,9 @@ bash train.sh --run_id my_run
 | `--encoder` | `timm-efficientnet-b0` | Any encoder supported by segmentation_models_pytorch |
 | `--image_height`, `--image_width` | `150`, `200` | Input size |
 | `--wandb` | off | Log the losses to [Weights & Biases](https://wandb.ai) (run `wandb login` first) |
+| `--seed` | 42 | Seed of the train-validation split |
+| `--encoder_weights` | `imagenet` | Pretrained weights for the encoder |
+
 
 Checkpoints are written to `logs/<run_id>/`:
 

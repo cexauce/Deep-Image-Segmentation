@@ -11,5 +11,6 @@ python train.py \
     --image_width 200 \
     --device "cuda" \
     --encoder 'timm-efficientnet-b0' \
-    --run_id oxford_pets \
+    --encoder_weights 'imagenet' \
+    --run_id oxford_pets_pretrained_imagenet \
     "$@"  # extra options override the ones above

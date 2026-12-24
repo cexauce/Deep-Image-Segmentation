@@ -6,11 +6,12 @@ U-Net architecture
 
 steps : 
     A) add wandb logging, 
-    B) seed in the split
+    B) seed in the split # same split on every run and every resume
 
 
 
-    C) add more augmentations (flip, rotation, color jitter)
+    C) add more augmentations (flip, rotation, random crop, color jitter, shear, blur, noise, etc.)
+    https://docs.pytorch.org/vision/0.22/transforms.html
 
     D) train with different architectures and hyper-parameters (Lr , batch size, optimizer, loss function)
 
